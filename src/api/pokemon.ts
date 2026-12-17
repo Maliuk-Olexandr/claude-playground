@@ -89,12 +89,27 @@ export async function fetchPokemonIndex(signal: AbortSignal): Promise<PokemonInd
     .sort((a, b) => a.id - b.id)
 }
 
+export interface PokemonDetailsResult {
+  loaded: Pokemon[]
+  errors: Error[]
+}
+
+/** Loads details for every entry. One failed request does not discard the others. */
 export async function fetchPokemonDetails(
   entries: PokemonIndexEntry[],
   signal: AbortSignal,
-): Promise<Pokemon[]> {
-  const details = await Promise.all(
+): Promise<PokemonDetailsResult> {
+  const settled = await Promise.allSettled(
     entries.map((entry) => getJson<PokemonDetailsResponse>(entry.url, signal)),
   )
-  return details.map(toPokemon)
+  const result: PokemonDetailsResult = { loaded: [], errors: [] }
+  for (const outcome of settled) {
+    if (outcome.status === 'fulfilled') {
+      result.loaded.push(toPokemon(outcome.value))
+    } else {
+      const reason: unknown = outcome.reason
+      result.errors.push(reason instanceof Error ? reason : new Error(String(reason)))
+    }
+  }
+  return result
 }

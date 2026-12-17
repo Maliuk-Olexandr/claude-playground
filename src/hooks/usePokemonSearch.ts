@@ -77,8 +77,15 @@ export function usePokemonSearch() {
     const missing = visible.filter((entry) => !cache.has(entry.id))
 
     fetchPokemonDetails(missing, controller.signal)
-      .then((loaded) => {
+      .then(({ loaded, errors }) => {
+        // Keep successful responses even if some requests failed, so a retry loads only the rest.
         for (const pokemon of loaded) cache.set(pokemon.id, pokemon)
+        if (controller.signal.aborted) return
+        if (errors.length > 0) {
+          console.error(`Failed to load details for ${errors.length} Pokémon:`, errors)
+          setFailedRequest(request)
+          return
+        }
         setResults({
           query: request.query,
           total: matches.length,
@@ -96,6 +103,8 @@ export function usePokemonSearch() {
 
   const indexReady = indexState.status === 'ready'
   const detailsFailed = failedRequest === request
+  // The failed request only asked for more cards of the query already on screen.
+  const loadMoreFailed = detailsFailed && results?.query === request.query
   const isSearching =
     indexReady && !detailsFailed && (query !== request.query || results?.query !== request.query)
   const isLoadingMore =
@@ -125,6 +134,7 @@ export function usePokemonSearch() {
     isSearching,
     isLoadingMore,
     detailsFailed,
+    loadMoreFailed,
     retryIndex,
     retryDetails,
     loadMore,

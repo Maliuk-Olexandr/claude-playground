@@ -1,5 +1,6 @@
 import { EmptyResults } from './components/EmptyResults'
 import { ErrorMessage } from './components/ErrorMessage'
+import { InlineError } from './components/InlineError'
 import { Loader } from './components/Loader'
 import { PokemonGrid } from './components/PokemonGrid'
 import { SearchInput } from './components/SearchInput'
@@ -14,6 +15,7 @@ function App() {
     isSearching,
     isLoadingMore,
     detailsFailed,
+    loadMoreFailed,
     retryIndex,
     retryDetails,
     loadMore,
@@ -28,29 +30,40 @@ function App() {
         {indexStatus === 'ready' && (
           <>
             <SearchInput value={query} onChange={setQuery} isSearching={isSearching} />
-            {detailsFailed ? (
-              <ErrorMessage onRetry={retryDetails} />
-            ) : results === null ? (
-              <Loader />
-            ) : results.total === 0 ? (
-              <EmptyResults query={results.query} />
+            {results === null ? (
+              detailsFailed ? <ErrorMessage onRetry={retryDetails} /> : <Loader />
             ) : (
-              <section aria-busy={isSearching || isLoadingMore}>
-                <p className="mb-4 text-sm text-slate-600">Знайдено: {results.total}</p>
-                <PokemonGrid pokemon={results.pokemon} />
-                {results.pokemon.length < results.total && (
-                  <div className="mt-6 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={loadMore}
-                      disabled={isLoadingMore}
-                      className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-wait disabled:opacity-60"
-                    >
-                      {isLoadingMore ? 'Завантаження…' : 'Показати ще'}
-                    </button>
+              <>
+                {detailsFailed && !loadMoreFailed && (
+                  <div className="mb-4">
+                    <InlineError onRetry={retryDetails} />
                   </div>
                 )}
-              </section>
+                {results.total === 0 ? (
+                  <EmptyResults query={results.query} />
+                ) : (
+                  <section aria-busy={isSearching || isLoadingMore}>
+                    <p className="mb-4 text-sm text-slate-600">Знайдено: {results.total}</p>
+                    <PokemonGrid pokemon={results.pokemon} />
+                    {results.pokemon.length < results.total && (
+                      <div className="mt-6 flex justify-center">
+                        {loadMoreFailed ? (
+                          <InlineError onRetry={retryDetails} />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={loadMore}
+                            disabled={isLoadingMore}
+                            className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-wait disabled:opacity-60"
+                          >
+                            {isLoadingMore ? 'Завантаження…' : 'Показати ще'}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                )}
+              </>
             )}
           </>
         )}
