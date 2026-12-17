@@ -8,7 +8,7 @@ import {
 } from '../api/pokemon'
 import { searchPokemon } from '../lib/searchPokemon'
 
-const DEBOUNCE_MS = 300
+const DEBOUNCE_MS = 500
 
 type IndexState =
   | { status: 'loading' }
