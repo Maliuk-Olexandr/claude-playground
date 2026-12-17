@@ -6,10 +6,10 @@ export function ErrorMessage({ onRetry }: ErrorMessageProps) {
   return (
     <div
       role="alert"
-      className="mx-auto my-16 max-w-md rounded-xl border border-red-200 bg-red-50 p-6 text-center"
+      className="mx-auto my-16 max-w-md rounded-xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-950"
     >
-      <h2 className="text-lg font-semibold text-red-800">Не вдалося завантажити покемонів</h2>
-      <p className="mt-2 text-red-700">
+      <h2 className="text-lg font-semibold text-red-800 dark:text-red-200">Не вдалося завантажити покемонів</h2>
+      <p className="mt-2 text-red-700 dark:text-red-300">
         Перевірте з'єднання з інтернетом і спробуйте ще раз.
       </p>
       <button
