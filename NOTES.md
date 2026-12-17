@@ -1,5 +1,7 @@
 # Notes
 
+Live demo (GitHub Pages): https://maliuk-olexandr.github.io/claude-playground/
+
 ## Feature 1
 
 ### Prompt
