@@ -5,3 +5,8 @@
 .dark {
   color-scheme: dark;
 }
+
+/* Keep the page behind an open modal dialog from scrolling. */
+html:has(dialog[open]:modal) {
+  overflow: hidden;
+}

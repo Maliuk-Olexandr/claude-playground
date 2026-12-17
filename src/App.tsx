@@ -1,7 +1,10 @@
+import { useState } from 'react'
+import type { Pokemon } from './api/pokemon'
 import { EmptyResults } from './components/EmptyResults'
 import { ErrorMessage } from './components/ErrorMessage'
 import { InlineError } from './components/InlineError'
 import { Loader } from './components/Loader'
+import { PokemonDetailsDialog } from './components/PokemonDetailsDialog'
 import { PokemonGrid } from './components/PokemonGrid'
 import { SearchInput } from './components/SearchInput'
 import { ThemeToggle } from './components/ThemeToggle'
@@ -23,6 +26,7 @@ function App() {
     loadMore,
   } = usePokemonSearch()
   const { theme, toggleTheme } = useTheme()
+  const [selectedPokemon, setSelectedPokemon] = useState<Pokemon | null>(null)
 
   return (
     <div className="min-h-svh bg-slate-100 dark:bg-slate-950">
@@ -50,7 +54,7 @@ function App() {
                 ) : (
                   <section aria-busy={isSearching || isLoadingMore}>
                     <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">Знайдено: {results.total}</p>
-                    <PokemonGrid pokemon={results.pokemon} />
+                    <PokemonGrid pokemon={results.pokemon} onSelect={setSelectedPokemon} />
                     {results.pokemon.length < results.total && (
                       <div className="mt-6 flex justify-center">
                         {loadMoreFailed ? (
@@ -74,6 +78,13 @@ function App() {
           </>
         )}
       </main>
+      {selectedPokemon && (
+        <PokemonDetailsDialog
+          key={selectedPokemon.id}
+          pokemon={selectedPokemon}
+          onClose={() => setSelectedPokemon(null)}
+        />
+      )}
     </div>
   )
 }
