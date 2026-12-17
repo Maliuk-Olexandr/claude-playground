@@ -1,18 +1,59 @@
+import { EmptyResults } from './components/EmptyResults'
 import { ErrorMessage } from './components/ErrorMessage'
 import { Loader } from './components/Loader'
 import { PokemonGrid } from './components/PokemonGrid'
-import { usePokemonList } from './hooks/usePokemonList'
+import { SearchInput } from './components/SearchInput'
+import { usePokemonSearch } from './hooks/usePokemonSearch'
 
 function App() {
-  const { state, retry } = usePokemonList()
+  const {
+    indexStatus,
+    query,
+    setQuery,
+    results,
+    isSearching,
+    isLoadingMore,
+    detailsFailed,
+    retryIndex,
+    retryDetails,
+    loadMore,
+  } = usePokemonSearch()
 
   return (
     <div className="min-h-svh bg-slate-100">
       <main className="mx-auto max-w-6xl px-4 py-8">
         <h1 className="mb-6 text-3xl font-bold text-slate-900">Каталог покемонів</h1>
-        {state.status === 'loading' && <Loader />}
-        {state.status === 'error' && <ErrorMessage onRetry={retry} />}
-        {state.status === 'success' && <PokemonGrid pokemon={state.pokemon} />}
+        {indexStatus === 'loading' && <Loader />}
+        {indexStatus === 'error' && <ErrorMessage onRetry={retryIndex} />}
+        {indexStatus === 'ready' && (
+          <>
+            <SearchInput value={query} onChange={setQuery} isSearching={isSearching} />
+            {detailsFailed ? (
+              <ErrorMessage onRetry={retryDetails} />
+            ) : results === null ? (
+              <Loader />
+            ) : results.total === 0 ? (
+              <EmptyResults query={results.query} />
+            ) : (
+              <section aria-busy={isSearching || isLoadingMore}>
+                <p className="mb-4 text-sm text-slate-600">Знайдено: {results.total}</p>
+                <PokemonGrid pokemon={results.pokemon} />
+                {results.pokemon.length < results.total && (
+                  <div className="mt-6 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={loadMore}
+                      disabled={isLoadingMore}
+                      className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {isLoadingMore ? 'Завантаження…' : 'Показати ще'}
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+          </>
+        )}
       </main>
     </div>
   )

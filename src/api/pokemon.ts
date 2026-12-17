@@ -1,6 +1,6 @@
 const API_BASE_URL = 'https://pokeapi.co/api/v2'
 
-export const POKEMON_LIMIT = 18
+export const PAGE_SIZE = 20
 
 interface NamedResource {
   name: string
@@ -64,13 +64,37 @@ function toPokemon(data: PokemonDetailsResponse): Pokemon {
   }
 }
 
-export async function fetchPokemonList(signal: AbortSignal): Promise<Pokemon[]> {
+/** Entries with an id at or above this value are alternate forms (mega, gmax, regional). */
+const ALTERNATE_FORM_MIN_ID = 10000
+
+export interface PokemonIndexEntry {
+  id: number
+  name: string
+  url: string
+}
+
+function idFromUrl(url: string): number {
+  return Number(url.replace(/\/+$/, '').split('/').pop())
+}
+
+/** Loads the full list of base Pokémon (names and ids only), sorted by id. */
+export async function fetchPokemonIndex(signal: AbortSignal): Promise<PokemonIndexEntry[]> {
   const list = await getJson<PokemonListResponse>(
-    `${API_BASE_URL}/pokemon?limit=${POKEMON_LIMIT}`,
+    `${API_BASE_URL}/pokemon?limit=100000`,
     signal,
   )
+  return list.results
+    .map((item) => ({ id: idFromUrl(item.url), name: item.name, url: item.url }))
+    .filter((entry) => Number.isInteger(entry.id) && entry.id < ALTERNATE_FORM_MIN_ID)
+    .sort((a, b) => a.id - b.id)
+}
+
+export async function fetchPokemonDetails(
+  entries: PokemonIndexEntry[],
+  signal: AbortSignal,
+): Promise<Pokemon[]> {
   const details = await Promise.all(
-    list.results.map((item) => getJson<PokemonDetailsResponse>(item.url, signal)),
+    entries.map((entry) => getJson<PokemonDetailsResponse>(entry.url, signal)),
   )
   return details.map(toPokemon)
 }
